@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: compras
+  namespace: smartstock
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: compras
+  template:
+    metadata:
+      labels:
+        app: compras
+    spec:
+      containers:
+        - name: compras
+          image: smartstock-compras:local
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DATABASE_URL
+              value: "Host=compras-db;Database=compras;Username=compras;Password=compras-local"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka:9092"
+            - name: KAFKA_GROUP_ID
+              value: "smartstock-compras"
+            - name: PURCHASES_ENVIRONMENT
+              value: "local"
+            - name: PURCHASES_ALLOW_LOCAL_DECISIONS
+              value: "false"
+            - name: PURCHASES_LOCAL_ACTOR_ID
+              value: "local-operator"

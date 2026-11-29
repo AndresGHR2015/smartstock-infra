@@ -1,0 +1,298 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: inventory-data
+  namespace: smartstock
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-db
+  namespace: smartstock
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: inventory-db
+  template:
+    metadata:
+      labels:
+        app: inventory-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: inventory
+            - name: POSTGRES_USER
+              value: inventory
+            - name: POSTGRES_PASSWORD
+              value: inventory-local
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - inventory
+                - -d
+                - inventory
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          volumeMounts:
+            - name: inventory-data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: inventory-data
+          persistentVolumeClaim:
+            claimName: inventory-data
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-db
+  namespace: smartstock
+spec:
+  selector:
+    app: inventory-db
+  ports:
+    - port: 5432
+      targetPort: 5432
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sales-data
+  namespace: smartstock
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sales-db
+  namespace: smartstock
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: sales-db
+  template:
+    metadata:
+      labels:
+        app: sales-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: sales
+            - name: POSTGRES_USER
+              value: sales
+            - name: POSTGRES_PASSWORD
+              value: sales-local
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - sales
+                - -d
+                - sales
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          volumeMounts:
+            - name: sales-data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: sales-data
+          persistentVolumeClaim:
+            claimName: sales-data
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sales-db
+  namespace: smartstock
+spec:
+  selector:
+    app: sales-db
+  ports:
+    - port: 5432
+      targetPort: 5432
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: compras-data
+  namespace: smartstock
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: compras-db
+  namespace: smartstock
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: compras-db
+  template:
+    metadata:
+      labels:
+        app: compras-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: compras
+            - name: POSTGRES_USER
+              value: compras
+            - name: POSTGRES_PASSWORD
+              value: compras-local
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - compras
+                - -d
+                - compras
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          volumeMounts:
+            - name: compras-data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: compras-data
+          persistentVolumeClaim:
+            claimName: compras-data
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: compras-db
+  namespace: smartstock
+spec:
+  selector:
+    app: compras-db
+  ports:
+    - port: 5432
+      targetPort: 5432
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gateway-data
+  namespace: smartstock
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway-db
+  namespace: smartstock
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: gateway-db
+  template:
+    metadata:
+      labels:
+        app: gateway-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: gateway
+            - name: POSTGRES_USER
+              value: gateway
+            - name: POSTGRES_PASSWORD
+              value: gateway-local
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - gateway
+                - -d
+                - gateway
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          volumeMounts:
+            - name: gateway-data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: gateway-data
+          persistentVolumeClaim:
+            claimName: gateway-data
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-db
+  namespace: smartstock
+spec:
+  selector:
+    app: gateway-db
+  ports:
+    - port: 5432
+      targetPort: 5432
+  type: ClusterIP
