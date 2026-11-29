@@ -150,6 +150,8 @@ services:
       PURCHASES_ENVIRONMENT: local
       PURCHASES_ALLOW_LOCAL_DECISIONS: "${PURCHASES_ALLOW_LOCAL_DECISIONS:-false}"
       PURCHASES_LOCAL_ACTOR_ID: local-operator
+      MCP_URL: http://mcp:3000
+      MCP_INTERNAL_TOKEN: "${MCP_INTERNAL_TOKEN:-smartstock-mcp-local-development-only-token}"
     ports:
       - "127.0.0.1:${GATEWAY_HTTP_PORT:-3001}:3000"
     depends_on:
@@ -160,6 +162,24 @@ services:
       inventory:
         condition: service_started
       sales:
+        condition: service_started
+
+  # Agente de IA y servidor MCP. Necesita ../smartstock-mcp/.env con la API key del modelo.
+  mcp:
+    build:
+      context: ../smartstock-mcp
+    env_file:
+      - path: ../smartstock-mcp/.env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      INTERNAL_TOKEN: "${MCP_INTERNAL_TOKEN:-smartstock-mcp-local-development-only-token}"
+      GATEWAY_GRAPHQL_URL: http://gateway:3000/graphql
+      GATEWAY_URL: http://gateway:3000
+      PURCHASES_INTERNAL_TOKEN: "${PURCHASES_INTERNAL_TOKEN:-smartstock-local-development-only}"
+    depends_on:
+      gateway:
         condition: service_started
 
   front:

@@ -4,10 +4,12 @@ type Query {
   inventoryOverview: InventoryOverview
   salesOverview: SalesOverview
   purchasesOverview: PurchasesOverview
+  replenishmentAnalysis(id: ID!): ReplenishmentAnalysis
 }
 
 type Mutation {
   createSale(input: CreateSaleInput!): CreateSaleResult!
+  startReplenishmentAnalysis(sku: String!): ReplenishmentAnalysis!
 }
 
 type Product {
@@ -87,4 +89,28 @@ enum CreateSaleOutcome {
 type CreateSaleResult {
   outcome: CreateSaleOutcome!
   sale: Sale
+}
+
+# Análisis de reposición hecho por el agente de IA (smartstock-mcp).
+# El agente consulta los datos con herramientas MCP y puede dejar un borrador
+# de compra. La aprobación del borrador siempre es humana.
+enum AnalysisStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+type AnalysisStep {
+  tool: String!
+  ok: Boolean!
+}
+
+type ReplenishmentAnalysis {
+  id: ID!
+  sku: String!
+  status: AnalysisStatus!
+  steps: [AnalysisStep!]!
+  recommendation: String
+  draftOrderId: ID
+  error: String
 }
