@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../k8s
+
+images:
+  - name: smartstock-inventory
+    newName: ghcr.io/andresghr2015/smartstock-inventario
+    newTag: sha-015d20a2a7384a1df675d87ecc1fe9b3664f16b5

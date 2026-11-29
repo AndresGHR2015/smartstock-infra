@@ -38,7 +38,7 @@ El Gateway expone el acceso al frontend. Inventario, Ventas, Compras y el regist
 - **Docker Compose.** Entorno local de ventas/inventario y del intercambio Gateway–Compras, con una prueba reproducible de las seis operaciones y recuperación tras reinicios; consulta [arranque y demostración](compose/README.md).
 - **Kubernetes.** Entorno local implementado mediante kind y Kustomize, con despliegues independientes para los microservicios, PostgreSQL, Kafka, almacenamiento persistente y acceso web mediante Nginx. Consulta las instrucciones de despliegue de Kubernetes.
 - **Contratos.** `contracts/` contiene las definiciones Protobuf, el esquema GraphQL y los esquemas Kafka de alertas, solicitudes y resultados de Compras. Véase [la guía de contratos](contracts/README.md) para sus reglas, distribución y validación.
-- **CI e imágenes.** La integración y el consumo de imágenes versionadas quedan pendientes.
+- **CI e imágenes.** Inventario cuenta con integración continua mediante GitHub Actions y publicación de imágenes versionadas en GHCR. Kubernetes permite consumir estas imágenes mediante un overlay de Kustomize. La publicación de los demás servicios queda pendiente de integración.
 
 Cada repo de aplicación mantiene su código y sus dependencias. Este repo se ocupa de cómo se conectan y ejecutan juntos.
 
@@ -160,6 +160,76 @@ Esta operación no elimina Kafka ni sus topics.
 
 - Configuración destinada a desarrollo y demostración local.
 - Las credenciales utilizadas corresponden al entorno local.
-- Las imágenes de aplicación se construyen y cargan localmente en kind.
+- El despliegue base utiliza imágenes construidas y cargadas localmente en kind. El overlay GHCR permite utilizar la imagen remota de Inventario.
 - La integración real del agente MCP continúa pendiente.
 - El entorno no está configurado para alta disponibilidad ni producción.
+
+
+## Despliegue con imágenes de GHCR
+
+El proyecto dispone de un overlay de Kustomize ubicado en
+`overlays/ghcr/`, que permite consumir imágenes versionadas
+desde GitHub Container Registry.
+
+Actualmente, Inventario cuenta con publicación automatizada
+mediante GitHub Actions. La imagen se publica después de
+superar las pruebas, la validación de cobertura y la
+construcción Docker.
+
+### Imagen publicada
+
+`ghcr.io/andresghr2015/smartstock-inventario:sha-015d20a2a7384a1df675d87ecc1fe9b3664f16b5`
+
+La imagen es pública y no requiere credenciales adicionales
+para su descarga.
+
+### Aplicar el overlay
+
+Con el clúster creado y las imágenes locales de los demás
+servicios construidas y cargadas en kind, ejecutar:
+
+```powershell
+kubectl apply -k ./overlays/ghcr
+```
+
+Verificar el despliegue:
+
+```powershell
+kubectl rollout status deployment/inventory -n smartstock --timeout=180s
+kubectl get pods -n smartstock
+```
+
+Comprobar la imagen utilizada:
+
+```powershell
+kubectl get pods -n smartstock -l app=inventory -o custom-columns="POD:.metadata.name,IMAGE:.spec.containers[0].image,IMAGE_ID:.status.containerStatuses[0].imageID"
+```
+
+### Modalidades de despliegue
+
+| Componente | Base local | Overlay GHCR |
+|---|---|---|
+| Inventario | Local | GHCR |
+| Ventas | Local | Local |
+| Compras | Local | Local |
+| Gateway | Local | Local |
+| Frontend | Local | Local |
+
+Ambas modalidades reutilizan los mismos manifiestos y
+volúmenes persistentes.
+
+Para volver al despliegue local, ejecutar:
+
+```powershell
+kubectl apply -k ./k8s
+```
+
+### Validación
+
+Se verificó correctamente la descarga y ejecución de la
+imagen de Inventario desde GHCR, manteniendo operativos
+los demás componentes del clúster.
+
+La incorporación de las imágenes de los restantes
+microservicios podrá realizarse progresivamente mediante
+la sección `images` del overlay.
