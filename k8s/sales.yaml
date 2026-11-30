@@ -30,6 +30,8 @@ spec:
               value: "9090"
             - name: INVENTORY_TARGET
               value: "inventory:50051"
+            - name: INVENTORY_TIMEOUT_MS
+              value: "5000"
           readinessProbe:
             tcpSocket:
               port: 9090

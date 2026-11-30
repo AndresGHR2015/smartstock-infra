@@ -1,0 +1,61 @@
+# Agente de IA + servidor MCP. La API key se carga desde el Secret "mcp-env",
+# creado a partir de ../smartstock-mcp/.env (no se versiona):
+#   kubectl -n smartstock create secret generic mcp-env --from-env-file=../smartstock-mcp/.env
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp
+  namespace: smartstock
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp
+  template:
+    metadata:
+      labels:
+        app: mcp
+    spec:
+      containers:
+        - name: mcp
+          image: smartstock-mcp:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: mcp-env
+                optional: true
+          env:
+            - name: HOST
+              value: "0.0.0.0"
+            - name: PORT
+              value: "3000"
+            - name: INTERNAL_TOKEN
+              value: "smartstock-mcp-local-development-only-token"
+            - name: GATEWAY_GRAPHQL_URL
+              value: "http://gateway:3000/graphql"
+            - name: GATEWAY_URL
+              value: "http://gateway:3000"
+            - name: PURCHASES_INTERNAL_TOKEN
+              value: "smartstock-local-development-only"
+          readinessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp
+  namespace: smartstock
+spec:
+  selector:
+    app: mcp
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+  type: ClusterIP

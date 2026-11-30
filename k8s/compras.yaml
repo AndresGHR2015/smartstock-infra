@@ -27,6 +27,6 @@ spec:
             - name: PURCHASES_ENVIRONMENT
               value: "local"
             - name: PURCHASES_ALLOW_LOCAL_DECISIONS
-              value: "false"
+              value: "true"
             - name: PURCHASES_LOCAL_ACTOR_ID
               value: "local-operator"

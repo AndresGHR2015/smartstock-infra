@@ -22,6 +22,10 @@ spec:
           env:
             - name: PORT
               value: "3000"
+            - name: SALES_GRPC_TIMEOUT_MS
+              value: "5000"
+            - name: INVENTORY_GRPC_TIMEOUT_MS
+              value: "5000"
             - name: INVENTORY_GRPC_ADDRESS
               value: "inventory:50051"
             - name: SALES_GRPC_ADDRESS
@@ -35,9 +39,13 @@ spec:
             - name: PURCHASES_ENVIRONMENT
               value: "local"
             - name: PURCHASES_ALLOW_LOCAL_DECISIONS
-              value: "false"
+              value: "true"
             - name: PURCHASES_LOCAL_ACTOR_ID
               value: "local-operator"
+            - name: MCP_URL
+              value: "http://mcp:3000"
+            - name: MCP_INTERNAL_TOKEN
+              value: "smartstock-mcp-local-development-only-token"
           readinessProbe:
             tcpSocket:
               port: 3000

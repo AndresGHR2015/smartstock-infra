@@ -9,5 +9,6 @@ resources:
   - sales.yaml
   - compras.yaml
   - gateway.yaml
+  - mcp.yaml
   - frontend.yaml
   - web.yaml
