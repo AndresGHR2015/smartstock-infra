@@ -6,11 +6,13 @@ type Query {
   salesOverview: SalesOverview
   purchasesOverview: PurchasesOverview
   replenishmentAnalysis(id: ID!): ReplenishmentAnalysis
+  purchaseOrder(id: ID!): PurchaseOrder
 }
 
 type Mutation {
   createSale(input: CreateSaleInput!): CreateSaleResult!
   startReplenishmentAnalysis(sku: String!): ReplenishmentAnalysis!
+  decidePurchaseOrder(orderId: ID!, decision: PurchaseDecision!): PurchaseOrder!
 }
 
 type Product {
@@ -114,4 +116,30 @@ type ReplenishmentAnalysis {
   recommendation: String
   draftOrderId: ID
   error: String
+}
+
+# Orden de compra registrada en Compras (smartstock-compras).
+# El agente de IA solo crea borradores (DRAFT); aprobar o rechazar siempre lo decide una persona.
+enum PurchaseOrderStatus {
+  DRAFT
+  APPROVED
+  REJECTED
+}
+
+enum PurchaseDecision {
+  APPROVE
+  REJECT
+}
+
+type PurchaseOrder {
+  orderId: ID!
+  sku: String!
+  supplierId: String!
+  quantity: Int!
+  unitPrice: String!
+  currency: String!
+  leadTimeDays: Int!
+  status: PurchaseOrderStatus!
+  revision: Int!
+  decidedBy: String
 }
