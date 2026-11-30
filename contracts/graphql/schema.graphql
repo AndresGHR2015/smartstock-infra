@@ -2,6 +2,7 @@ type Query {
   product(sku: String!): Product
   sale(id: ID!): Sale
   inventoryOverview: InventoryOverview
+  products: [Product!]
   salesOverview: SalesOverview
   purchasesOverview: PurchasesOverview
   replenishmentAnalysis(id: ID!): ReplenishmentAnalysis

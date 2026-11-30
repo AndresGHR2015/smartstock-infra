@@ -10,6 +10,14 @@ service InventoryService {
   rpc GetProduct(GetProductRequest) returns (GetProductResponse);
   rpc GetInventoryOverview(GetInventoryOverviewRequest) returns (GetInventoryOverviewResponse);
   rpc DeductStock(DeductStockRequest) returns (DeductStockResponse);
+  rpc ListProducts(ListProductsRequest) returns (ListProductsResponse);
+}
+
+// Lista todos los productos del inventario, ordenados por SKU.
+message ListProductsRequest {}
+
+message ListProductsResponse {
+  repeated Product products = 1;
 }
 
 message GetInventoryOverviewRequest {}

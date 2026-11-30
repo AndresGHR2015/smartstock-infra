@@ -8,6 +8,7 @@ Definición: `proto/inventory/v1/inventory.proto`, paquete `smartstock.inventory
 
 - `GetProduct(sku)` devuelve `FOUND` y un `Product` con `sku`, `name`, `stock` y `threshold`; o `NOT_FOUND` / `INVALID_SKU` sin producto.
 - `GetInventoryOverview()` devuelve el total de productos con stock en el umbral o por debajo y hasta cuatro productos cuyo stock es como máximo 1,5 veces el umbral. Los críticos aparecen primero.
+- `ListProducts()` devuelve todos los productos del inventario ordenados por SKU. Una lista vacía significa que no hay productos.
 - `DeductStock(sale_id, sku, quantity)` devuelve `DEDUCTED` y la instantánea del producto inmediatamente posterior al descuento, o `PRODUCT_NOT_FOUND`, `INSUFFICIENT_STOCK`, `INVALID_ARGUMENT` o `SALE_ID_CONFLICT`, sin producto. No puede dejar stock negativo.
 - Para una solicitud válida, `sale_id` identifica globalmente la operación: Inventario conserva atómicamente sus argumentos y resultado definitivo, incluidos rechazos por producto inexistente o stock insuficiente. Repetir exactamente los mismos datos devuelve el resultado original, incluso si el stock cambió; no vuelve a descontar ni emite otro evento. Otra combinación de SKU o cantidad con el mismo `sale_id` devuelve `SALE_ID_CONFLICT`. Las solicitudes inválidas no reservan el identificador.
 - Solicitudes concurrentes con el mismo identificador deben respetar estas reglas. El descuento, movimiento, resultado idempotente y, cuando corresponda, outbox se confirman en una misma transacción.
@@ -29,6 +30,7 @@ Definición: `proto/sales/v1/sales.proto`, paquete `smartstock.sales.v1`.
 Definición SDL: `graphql/schema.graphql`. El Gateway mapeará los contratos anteriores; no está implementado aquí.
 
 - `product(sku)` y `sale(id)` devuelven el objeto o `null` si no existe. Entradas inválidas o fallos técnicos producen `errors` de GraphQL con códigos `INVALID_ARGUMENT` o `UPSTREAM_UNAVAILABLE` en `extensions.code`, respectivamente; no se confunden con ausencia. El campo afectado es `null`.
+- `products` devuelve todos los productos del inventario ordenados por SKU. Un fallo técnico deja el campo en `null` con `UPSTREAM_UNAVAILABLE`.
 - `inventoryOverview`, `salesOverview` y `purchasesOverview` se consultan independientemente. Un fallo técnico deja el campo afectado en `null` con `UPSTREAM_UNAVAILABLE`. Una lectura exitosa sin registros devuelve conteos en cero y listas vacías.
 - `createSale(input: {saleId, sku, quantity})` devuelve `ACCEPTED` con `sale` no nula para cualquier estado de la venta, `INVALID_ARGUMENT` o `SALE_ID_CONFLICT` sin venta, o `UNKNOWN` sin venta si el Gateway no puede determinar el resultado. `UNKNOWN` no significa rechazo. Si falla la propia respuesta GraphQL o la conexión, el resultado también es incierto.
 - El frontend crea y guarda `saleId`, SKU y cantidad antes de enviar; ante `UNKNOWN`, errores o desconexión consulta `sale(id)` y/o reintenta `createSale` con los mismos datos. `PENDING` requiere consultas posteriores; `NOT_FOUND` se representa por `sale: null` y no impide reintentar. Un cambio de datos requiere una operación nueva con otro ID.
