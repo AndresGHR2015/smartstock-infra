@@ -1,0 +1,68 @@
+name: Infra CI/CD
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install contract validation tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/smartstock-tools" --no-audit --no-fund \
+            grpc-tools@1.13.0 ajv@8.20.0 ajv-formats@3.0.1 graphql@16.15.0
+      - name: Validate GraphQL and event contracts with validator coverage
+        run: |
+          mkdir -p coverage deployment
+          export NODE_PATH="$RUNNER_TEMP/smartstock-tools/node_modules"
+          node --test --experimental-test-coverage \
+            --test-coverage-include='contracts/validate.cjs' \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \
+            contracts/validate.cjs
+      - name: Compile Protobuf contracts
+        run: |
+          "$RUNNER_TEMP/smartstock-tools/node_modules/.bin/grpc_tools_node_protoc" \
+            -Icontracts/proto --include_imports --descriptor_set_out=deployment/contracts.pb \
+            contracts/proto/inventory/v1/inventory.proto contracts/proto/sales/v1/sales.proto
+      - name: Validate Compose
+        run: |
+          docker compose config --no-env-resolution --quiet
+          cp compose.yaml deployment/
+          mkdir -p deployment/compose
+          cp compose/nginx.conf deployment/compose/
+      - uses: azure/setup-kubectl@v4
+        if: hashFiles('k8s/kustomization.yaml') != ''
+        with:
+          version: v1.32.2
+      - name: Render Kubernetes manifests
+        if: hashFiles('k8s/kustomization.yaml') != ''
+        run: |
+          kubectl kustomize k8s > deployment/kubernetes.yaml
+          if [[ -f overlays/ghcr/kustomization.yaml ]]; then
+            kubectl kustomize overlays/ghcr > deployment/kubernetes-ghcr.yaml
+          fi
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          if-no-files-found: error
+      - name: Upload deployment artifacts
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: deployment-${{ github.sha }}
+          path: deployment/
+          if-no-files-found: error
