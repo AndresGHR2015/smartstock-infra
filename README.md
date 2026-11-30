@@ -31,7 +31,7 @@ flowchart TD
     I -->|"Kafka"| C
 ```
 
-El Gateway expone el acceso al frontend. Inventario, Ventas, Compras y el registro asíncrono del Gateway mantienen bases PostgreSQL propias. Kafka transporta las alertas de reposición y las solicitudes/resultados de Compras. La integración con el agente MCP sigue pendiente; el diagrama representa también esa arquitectura objetivo.
+El Gateway expone el acceso al frontend. Inventario, Ventas, Compras y el registro asíncrono del Gateway mantienen bases PostgreSQL propias. Kafka transporta las alertas de reposición y las solicitudes/resultados de Compras. El Gateway inicia los análisis del agente MCP por REST interno y el agente consulta los datos a través del Gateway.
 
 ## Entornos y contratos
 
